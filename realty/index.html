@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TTINGKEY 집 확인 · 실거래가·건축물대장 조회 (프로토타입)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">TTINGKEY <span>띵키</span></div>
+    <p class="tag">주소 하나로 확인하는 실거래가 · 건축물 용도 · 전세 위험도</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="card" id="search-card">
+    <h2>1. 주소 검색</h2>
+    <div class="row">
+      <input id="addr" type="text" readonly placeholder="주소 검색 버튼을 눌러 주세요">
+      <button id="btn-addr" class="primary">주소 검색</button>
+    </div>
+    <div class="row small" id="addr-detail"></div>
+
+    <div class="grid2">
+      <label>주택 유형
+        <select id="htype">
+          <option value="auto">자동 (건축물대장 용도로 판단)</option>
+          <option value="apt">아파트</option>
+          <option value="rh">연립·다세대 (빌라)</option>
+          <option value="offi">오피스텔</option>
+          <option value="sh">단독·다가구</option>
+        </select>
+      </label>
+      <label>조회 기간
+        <select id="months">
+          <option value="6">최근 6개월</option>
+          <option value="12" selected>최근 12개월</option>
+          <option value="24">최근 24개월</option>
+        </select>
+      </label>
+      <label>동 (선택, 집합건물)
+        <input id="dong" type="text" placeholder="예: 101">
+      </label>
+      <label>호 (선택, 집합건물)
+        <input id="ho" type="text" placeholder="예: 302">
+      </label>
+      <label>계약하려는 보증금 (만원, 선택)
+        <input id="my-deposit" type="number" min="0" placeholder="예: 25000">
+      </label>
+      <label>선순위 채권·근저당 (만원, 선택)
+        <input id="my-lien" type="number" min="0" placeholder="등기부등본 을구 채권최고액">
+      </label>
+    </div>
+    <div class="row">
+      <button id="btn-run" class="primary big" disabled>조회하기</button>
+      <button id="btn-demo" class="ghost">예시 데이터로 보기</button>
+    </div>
+  </section>
+
+  <section id="status" class="status" hidden></section>
+  <section id="result" hidden></section>
+
+  <details class="card" id="settings">
+    <summary>⚙️ API 연결 설정 (처음 한 번)</summary>
+    <p class="small">공공데이터포털에서 받은 인증키로 실제 데이터를 불러옵니다. 설정은 이 브라우저에만 저장되고 다른 곳으로 보내지지 않습니다.</p>
+    <label>연결 방식
+      <select id="mode">
+        <option value="proxy">프록시 주소 사용 (권장)</option>
+        <option value="direct">인증키 직접 입력</option>
+      </select>
+    </label>
+    <label id="proxy-wrap">프록시 주소 (Cloudflare Worker)
+      <input id="proxy" type="url" placeholder="https://ttingkey-proxy.내계정.workers.dev">
+    </label>
+    <label id="key-wrap">공공데이터포털 인증키 (Decoding 키)
+      <input id="key" type="password" placeholder="일반 인증키(Decoding)">
+    </label>
+    <div class="row">
+      <button id="btn-save" class="primary">저장</button>
+      <span id="save-msg" class="small"></span>
+    </div>
+    <p class="small">설정 방법은 <a href="https://github.com/demmui1012-prog/demmui1012-prog.github.io/blob/main/realty/README.md" target="_blank" rel="noopener">설정 안내서</a>를 보세요.</p>
+  </details>
+
+  <section class="card note small">
+    <h3>이 화면의 지표는 이렇게 계산합니다</h3>
+    <ul>
+      <li><b>실거래가</b>: 국토교통부 실거래가 공개 자료(계약 해제 건 제외). 같은 번지 거래만 모으고, 없으면 같은 동 전체 거래로 대신합니다.</li>
+      <li><b>전세가율</b> = 최근 전세 보증금 ÷ 최근 매매가. 80% 이상이면 이른바 '깡통전세' 위험이 큽니다.</li>
+      <li><b>LTV(담보·보증금 비율)</b> = (선순위 채권 + 내 보증금) ÷ 최근 매매가. 직접 입력한 값으로 계산합니다.</li>
+      <li><b>주거 스트레스 지수</b>(0~100, 높을수록 위험): 전세가율, LTV, 건축물 용도, 노후도, 거래량을 합친 띵키 자체 지표입니다.</li>
+      <li>위반건축물 여부와 근저당은 공공 API로 확인할 수 없어, 정부24 건축물대장과 인터넷등기소 등기부등본을 꼭 직접 확인해야 합니다.</li>
+      <li>참고용 정보이며 법률·금융 자문이 아닙니다.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="wrap small muted">COSTELIA · TTINGKEY 프로토타입 · 데이터: 국토교통부 실거래가 공개시스템, 건축HUB 건축물대장정보 서비스</footer>
+
+<script src="https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+<script src="sample-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
